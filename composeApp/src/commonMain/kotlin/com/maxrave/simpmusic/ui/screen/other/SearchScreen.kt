@@ -1,6 +1,7 @@
 package com.maxrave.simpmusic.ui.screen.other
 
 import androidx.compose.animation.AnimatedContent
+import com.maxrave.simpmusic.ui.icon.MoreVert
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -485,6 +486,10 @@ fun SearchScreen(
                                         }
                                     }
                                 },
+                                onMoreClick = { song ->
+        keyboardController?.hide()
+        onMoreClick(song)
+    },
                             )
                         }
                         items(searchScreenState.suggestQueries) { suggestion ->
@@ -1248,6 +1253,7 @@ fun SearchScreen(
 @Composable
 fun SuggestItemRow(
     searchResult: SearchResultType,
+    onMoreClick: (SongEntity) -> Unit,
     onItemClick: (SearchResultType) -> Unit,
 ) {
     Row(
@@ -1372,6 +1378,29 @@ fun SuggestItemRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        if (searchResult is SongsResult || searchResult is VideosResult) {
+            IconButton(
+                onClick = {
+                    when (searchResult) {
+                        is SongsResult -> {
+                            onMoreClick(searchResult.toTrack().toSongEntity())
+                        }
+
+                        is VideosResult -> {
+                            onMoreClick(searchResult.toTrack().toSongEntity())
+                        }
+
+                        else -> Unit
+                    }
+                },
+            ) {
+                Icon(
+                    imageVector = SimpIcons.MoreVert,
+                    contentDescription = "More options",
+                    modifier = Modifier.size(24.dp),
                 )
             }
         }
